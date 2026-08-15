@@ -256,20 +256,51 @@ async function renderContact() {
     </div>
   </div></section>`;
 
-  document.getElementById('feedbackSubmit').onclick = () => {
-    const message = document.getElementById('feedbackMessage').value.trim();
-    const status = document.getElementById('feedbackStatus');
+document.getElementById('feedbackSubmit').onclick = async () => {
+  const button = document.getElementById('feedbackSubmit');
+  const status = document.getElementById('feedbackStatus');
 
-    if (!message) {
-      status.textContent = 'Le message est obligatoire.';
-      status.className = 'hl-status hl-error';
-      return;
-    }
+  const messageType = document.getElementById('feedbackType').value;
+  const episode = document.getElementById('feedbackEpisode').value;
+  const message = document.getElementById('feedbackMessage').value.trim();
 
-    status.textContent = 'Formulaire prêt. La connexion à la base sera ajoutée ensuite.';
+  if (!message) {
+    status.textContent = 'Le message est obligatoire.';
+    status.className = 'hl-status hl-error';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Envoi...';
+
+  try {
+    const { error } = await db
+      .from('contact_messages')
+      .insert({
+        message_type: messageType,
+        episode_slug: episode === 'general' ? null : episode,
+        message: message
+      });
+
+    if (error) throw error;
+
+    document.getElementById('feedbackMessage').value = '';
+
+    status.textContent = 'Message envoyé. Merci.';
     status.className = 'hl-status hl-success';
-  };
-}
+
+  } catch (error) {
+    console.error(error);
+
+    status.textContent =
+      'Impossible d’envoyer le message. Veuillez réessayer plus tard.';
+    status.className = 'hl-status hl-error';
+
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Envoyer';
+  }
+};
 
 function slugify(t) {
   return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
