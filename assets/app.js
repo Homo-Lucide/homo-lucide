@@ -301,6 +301,7 @@ document.getElementById('feedbackSubmit').onclick = async () => {
     button.textContent = 'Envoyer';
   }
 };
+  } 
 
 function slugify(t) {
   return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
